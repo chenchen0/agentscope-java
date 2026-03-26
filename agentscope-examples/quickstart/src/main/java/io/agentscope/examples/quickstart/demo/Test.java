@@ -1,14 +1,18 @@
 package io.agentscope.examples.quickstart.demo;
 
+import cn.hutool.core.collection.ListUtil;
 import io.agentscope.core.ReActAgent;
 import io.agentscope.core.message.Msg;
 import io.agentscope.core.model.OpenAIChatModel;
 import io.agentscope.examples.quickstart.ExampleUtils;
+import io.agentscope.examples.quickstart.demo.tools.ReportTool;
 
 import java.io.IOException;
 
 public class Test {
-    public static void main(String[] args) throws IOException {
+
+
+    private static void base() throws IOException {
         ReActAgent agent =
                 ReActAgent.builder()
                         .name("Test")
@@ -28,6 +32,24 @@ public class Test {
         System.out.println(block.getTextContent());
     }
 
+    private static void choiceRepo(){
+        new ReportTool().choiceRepo(ListUtil.toList(
+                "D:\\ai\\data\\report\\宜昌行报表.csv",
+                "D:\\ai\\data\\report\\省行报表.csv"
+        ), "查询宜昌存款金额");
+    }
 
+    private static void readAndOrganize(String query){
+        new ReportTool().readAndOrganize("D:\\ai\\data\\report\\宜昌行报表.csv", query);
+    }
+
+    public static void main(String[] args) throws Exception {
+        //base();
+//        choiceRepo();
+//        readAndOrganize("查询宜昌存款金额");
+//        readAndOrganize("查询枝江和宜都的贷款金额");
+//        readAndOrganize("查询枝江和宜都的贷款金额，并计算占其在分行的占比");
+        readAndOrganize("查询存款和贷款最高的支行");
+    }
 
 }

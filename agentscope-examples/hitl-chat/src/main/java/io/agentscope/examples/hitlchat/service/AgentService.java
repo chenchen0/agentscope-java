@@ -21,6 +21,7 @@ import io.agentscope.core.ReActAgent;
 import io.agentscope.core.agent.Event;
 import io.agentscope.core.agent.StreamOptions;
 import io.agentscope.core.formatter.dashscope.DashScopeChatFormatter;
+import io.agentscope.core.formatter.openai.OpenAIChatFormatter;
 import io.agentscope.core.memory.InMemoryMemory;
 import io.agentscope.core.message.ContentBlock;
 import io.agentscope.core.message.Msg;
@@ -29,6 +30,7 @@ import io.agentscope.core.message.TextBlock;
 import io.agentscope.core.message.ToolResultBlock;
 import io.agentscope.core.message.ToolUseBlock;
 import io.agentscope.core.model.DashScopeChatModel;
+import io.agentscope.core.model.OpenAIChatModel;
 import io.agentscope.core.session.InMemorySession;
 import io.agentscope.core.session.Session;
 import io.agentscope.core.state.SessionKey;
@@ -40,6 +42,7 @@ import io.agentscope.examples.hitlchat.dto.ChatEvent.PendingToolCall;
 import io.agentscope.examples.hitlchat.dto.ToolConfirmRequest.ToolCallInfo;
 import io.agentscope.examples.hitlchat.hook.ToolConfirmationHook;
 import io.agentscope.examples.hitlchat.tools.BuiltinTools;
+import io.agentscope.examples.hitlchat.tools.ReportTool;
 import jakarta.annotation.PostConstruct;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -63,11 +66,16 @@ public class AgentService {
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
-    @Value("${dashscope.api-key:${DASHSCOPE_API_KEY:}}")
+//    @Value("${dashscope.api-key:${DASHSCOPE_API_KEY:}}")
+    @Value("${openai.api-key:}")
     private String apiKey;
 
-    @Value("${dashscope.model-name:qwen-plus}")
+    @Value("${openai.base-url:}")
+    private String baseUrl;
+
+    @Value("${openai.model-name:qwen-plus}")
     private String modelName;
+
 
     private final McpService mcpService;
     private Toolkit sharedToolkit;
@@ -86,11 +94,12 @@ public class AgentService {
     @PostConstruct
     public void init() {
         sharedToolkit = new Toolkit();
-        sharedToolkit.registerTool(new BuiltinTools());
-        sharedToolkit.registerTool(new ReadFileTool());
+        sharedToolkit.registration().subAgent(() -> ReportTool.buildAsSubAgent()).apply();
+//        sharedToolkit.registerTool(new BuiltinTools());
+//        sharedToolkit.registerTool(new ReadFileTool());
         Set<String> defaultDangerousTools = new HashSet<>();
-        defaultDangerousTools.add("view_text_file");
-        defaultDangerousTools.add("list_directory");
+//        defaultDangerousTools.add("view_text_file");
+//        defaultDangerousTools.add("list_directory");
         confirmationHook = new ToolConfirmationHook(defaultDangerousTools);
     }
 
@@ -118,16 +127,19 @@ public class AgentService {
                                 "You are a helpful assistant with access to various tools. "
                                         + "Use tools when appropriate to help the user.")
                         .model(
-                                DashScopeChatModel.builder()
+//                                DashScopeChatModel.builder()
+                                    OpenAIChatModel.builder()
                                         .apiKey(apiKey)
+                                        .baseUrl(baseUrl)
                                         .modelName(modelName)
                                         .stream(true)
-                                        .enableThinking(false)
-                                        .formatter(new DashScopeChatFormatter())
+//                                        .enableThinking(false)
+//                                        .formatter(new DashScopeChatFormatter())
+                                        .formatter(new OpenAIChatFormatter())
                                         .build())
                         .toolkit(sessionToolkit)
                         .memory(new InMemoryMemory())
-                        .hook(confirmationHook)
+//                        .hook(confirmationHook)
                         .build();
         // Load existing state from session
         agent.loadIfExists(session, sessionId);

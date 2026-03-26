@@ -12,6 +12,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+OPENAI_API_KEY: sk-5d6811960eb7582a3e2787a70486d784
+OPENAI_BASE_URL: https://apis.iflow.cn/v1
+
 server:
   port: 8080
 
@@ -24,6 +27,11 @@ spring:
 dashscope:
   api-key: ${DASHSCOPE_API_KEY}
   model-name: qwen-plus
+
+openai:
+  api-key: ${OPENAI_API_KEY:}
+  base-url: ${OPENAI_BASE_URL}
+  model-name: Qwen3-Max
 
 # Logging
 logging:
