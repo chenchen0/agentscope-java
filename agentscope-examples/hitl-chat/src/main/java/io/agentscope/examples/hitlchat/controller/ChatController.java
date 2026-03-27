@@ -15,6 +15,8 @@
  */
 package io.agentscope.examples.hitlchat.controller;
 
+import cn.hutool.core.util.StrUtil;
+import io.agentscope.core.agent.EventType;
 import io.agentscope.examples.hitlchat.dto.ChatEvent;
 import io.agentscope.examples.hitlchat.dto.ChatRequest;
 import io.agentscope.examples.hitlchat.dto.McpConfigRequest;
@@ -79,7 +81,18 @@ public class ChatController {
 
         return agentService
                 .chat(sessionId, request.getMessage())
-                .map(event -> ServerSentEvent.<ChatEvent>builder().data(event).build());
+                .map(event -> {
+                    Object sendObj = event;
+                    String type = event.getType();
+                    if("TOOL_USE".equals(type)){
+                        String message = (String) event.getToolInput().get("message");
+                        if(StrUtil.isBlankIfStr(message)){
+                            event.setContent(message);
+                        }
+                    }
+                    System.out.println(event.getContent());
+                    return ServerSentEvent.<ChatEvent>builder().data(event).build();
+                });
     }
 
     /**
